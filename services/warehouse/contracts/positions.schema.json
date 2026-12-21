@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hermes/warehouse/positions.schema.json",
+  "title": "positions (岗位事实表)",
+  "x-hermes-schema-version": "v1",
+  "x-hermes-change-policy": "加列=minor(v1.x)；改名/删列/改语义=major(v2) 并同步 criteria.py 与 dbt_tests_plan.md",
+  "x-hermes-owner": "DES-01 / services/warehouse/contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["announcement_url", "source", "unit", "name", "degree_ok", "fresh_ok", "major_unlimited", "major_cs", "match", "first_seen", "last_seen", "dedupe_key"],
+  "properties": {
+    "id": {"type": "integer"},
+    "announcement_url": {"type": "string", "format": "uri", "description": "FK → announcements.url"},
+    "source": {"type": "string", "enum": ["qgsydw", "beisen", "guopin", "xscb", "offline"]},
+    "region": {"type": ["string", "null"]},
+    "unit": {"type": "string", "description": "单位/公司名（dedupe_key 第 1 段）"},
+    "name": {"type": "string", "description": "岗位名（dedupe_key 第 2 段）"},
+    "headcount": {"type": ["integer", "null"], "minimum": 0},
+    "education_raw": {"type": ["string", "null"], "description": "原文学历列"},
+    "major_raw": {"type": ["string", "null"], "description": "原文专业列"},
+    "target_raw": {"type": ["string", "null"], "description": "原文招聘对象/其他条件列"},
+    "degree_ok": {"type": "boolean", "description": "parse_degree(education_raw).degree_ok"},
+    "fresh_ok": {"type": "boolean", "description": "parse_fresh(target_raw 或公告正文).fresh_grad"},
+    "major_unlimited": {"type": "boolean", "description": "parse_major(major_raw).major_unlimited（仅明确“专业不限/不限专业”才为 true；“计算机类不限”为 false）"},
+    "major_cs": {"type": "boolean", "description": "parse_major(major_raw).major_cs（含“计算机类不限/类内不限”）"},
+    "match": {"type": "boolean", "description": "major_unlimited OR major_cs"},
+    "first_seen": {"type": "string", "format": "date-time", "description": "幂等：重跑不变"},
+    "last_seen": {"type": "string", "format": "date-time", "description": "每次 upsert 更新"},
+    "dedupe_key": {"type": "string", "pattern": "^[0-9a-f]{16}$", "description": "UNIQUE；make_dedupe_key(unit, name, region)"}
+  }
+}

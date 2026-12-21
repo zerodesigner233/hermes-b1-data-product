@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hermes/warehouse/announcements.schema.json",
+  "title": "announcements (清洗后公告)",
+  "x-hermes-schema-version": "v1",
+  "x-hermes-change-policy": "加列=minor(v1.x)；改名/删列/改语义=major(v2) 并同步 criteria.py 与 dbt_tests_plan.md",
+  "x-hermes-owner": "DES-01 / services/warehouse/contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "url", "title", "first_seen", "last_seen", "is_active"],
+  "properties": {
+    "id": {"type": "integer", "description": "自增主键"},
+    "source": {"type": "string", "enum": ["qgsydw", "beisen", "guopin", "xscb", "offline"], "description": "来源标识"},
+    "url": {"type": "string", "format": "uri", "description": "公告 URL，UNIQUE；去掉 utm/trace 参数"},
+    "source_id": {"type": ["string", "null"], "description": "源站 ID"},
+    "region": {"type": ["string", "null"], "description": "省 或 省-市，如 湖南 / 湖南-株洲"},
+    "title": {"type": "string", "maxLength": 200},
+    "publish_date": {"type": ["string", "null"], "format": "date"},
+    "deadline": {"type": ["string", "null"], "format": "date", "description": "parse_deadline().deadline；NULL=无法识别(待人工确认)"},
+    "headcount": {"type": ["integer", "null"], "minimum": 0},
+    "first_seen": {"type": "string", "format": "date-time", "description": "幂等：重跑不变"},
+    "last_seen": {"type": "string", "format": "date-time", "description": "每次 upsert 更新"},
+    "is_active": {"type": "boolean", "description": "is_active(deadline, today)[0]"}
+  }
+}

@@ -1,0 +1,16 @@
+position_uid,expect_major_unlimited,expect_major_cs,expect_degree_ok,expect_fresh_ok,expect_deadline,expect_is_active
+P01,True,False,True,True,2026-12-31,True
+P02,False,True,True,True,2026-12-31,True
+P03,False,True,True,False,2026-12-31,True
+P04,False,False,False,False,2026-12-31,True
+P05,False,True,False,False,2026-12-31,True
+P06,False,True,True,True,2026-12-31,True
+P07,True,False,True,False,2026-11-15,False
+P08,False,False,True,False,2026-11-15,False
+P09,False,True,True,False,,True
+P10,False,True,True,True,,True
+P11,True,False,True,True,2026-12-25,True
+P12,False,False,True,True,2026-12-25,True
+P14,False,True,True,False,2026-11-07,False
+P15,False,False,True,True,2026-12-31,True
+P16,False,False,False,False,,True

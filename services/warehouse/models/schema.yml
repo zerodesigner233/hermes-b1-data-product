@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_announcements
+    description: "清洗后的公告（列见 ADR-0005 §1）；deadline 由 deadline_text 解析，NULL=待人工确认"
+    columns:
+      - name: url
+        data_tests: [unique, not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['qgsydw', 'beisen', 'guopin', 'xscb', 'offline']
+      - name: title
+        data_tests: [not_null]
+      - name: first_seen
+        data_tests: [not_null]
+      - name: last_seen
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: stg_positions
+    description: "清洗后的岗位（按 dedupe_key 去重后）；口径列 SQL 表达式与 criteria.py 对齐"
+    columns:
+      - name: position_uid
+        data_tests: [unique, not_null]
+      - name: dedupe_key
+        data_tests: [unique, not_null]
+      - name: announcement_url
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_announcements')
+                field: url
+      - name: unit
+        data_tests: [not_null]
+      - name: name
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['qgsydw', 'beisen', 'guopin', 'xscb', 'offline']
+      - name: degree_ok
+        data_tests: [not_null]
+      - name: fresh_ok
+        data_tests: [not_null]
+      - name: major_unlimited
+        data_tests: [not_null]
+      - name: major_cs
+        data_tests: [not_null]
+      - name: match
+        data_tests: [not_null]
+
+  - name: mart_jobs_active
+    description: "当前在报岗位宽表（Copilot id_field=row_id / source_url_field=source_url / data_as_of_field=data_as_of）"
+    columns:
+      - name: row_id
+        data_tests: [unique, not_null]
+      - name: source_url
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['qgsydw', 'beisen', 'guopin', 'xscb', 'offline']
+      - name: region
+        data_tests: [not_null]
+      - name: unit
+        data_tests: [not_null]
+      - name: name
+        data_tests: [not_null]
+      - name: degree_ok
+        data_tests: [not_null]
+      - name: fresh_ok
+        data_tests: [not_null]
+      - name: major_unlimited
+        data_tests: [not_null]
+      - name: major_cs
+        data_tests: [not_null]
+      - name: match
+        data_tests: [not_null]
+      - name: data_as_of
+        data_tests: [not_null]
+
+  - name: mart_jobs_daily
+    description: "近 N 天趋势（按 stat_date/region/source）"
+    columns:
+      - name: stat_date
+        data_tests: [not_null]
+      - name: region
+        data_tests: [not_null]
+      - name: source
+        data_tests: [not_null]
+
+  - name: mart_data_quality
+    description: "按来源的数据质量指标"
+    columns:
+      - name: source
+        data_tests: [unique, not_null]
+      - name: fetched_count
+        data_tests: [not_null]

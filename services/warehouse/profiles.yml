@@ -1,0 +1,8 @@
+hermes_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # 路径走 HERMES_WAREHOUSE_PATH（.env 约定）；缺省为相对当前目录（services/warehouse）的 warehouse.duckdb（*.duckdb 已 gitignore）
+      path: "{{ env_var('HERMES_WAREHOUSE_PATH', 'warehouse.duckdb') }}"
+      threads: 2

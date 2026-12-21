@@ -1,0 +1,32 @@
+name: 'hermes_warehouse'
+version: '1.0.0'
+config-version: 2
+
+profile: 'hermes_warehouse'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # 固定“今天”，保证 dbt build 可复现（生产可用环境变量覆盖：dbt build --vars '{"as_of_date":"..."}'）
+  as_of_date: "2026-12-20"
+  daily_window_days: 7
+
+seeds:
+  hermes_warehouse:
+    raw_announcements:
+      column_types:
+        headcount: integer
+    raw_positions:
+      column_types:
+        headcount: integer
+
+models:
+  hermes_warehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

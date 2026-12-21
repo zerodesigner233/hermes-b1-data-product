@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hermes/warehouse/mart_jobs_active.schema.json",
+  "title": "mart_jobs_active (在报岗位宽表，dbt mart)",
+  "x-hermes-schema-version": "v1",
+  "x-hermes-change-policy": "加列=minor(v1.x)；改名/删列/改语义=major(v2)；row_id/source_url/data_as_of 为 Copilot 引用契约，禁止改名",
+  "x-hermes-owner": "DES-01 / services/warehouse/contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["row_id", "source", "source_url", "region", "unit", "name", "degree_ok", "fresh_ok", "major_unlimited", "major_cs", "match", "deadline", "data_as_of"],
+  "properties": {
+    "row_id": {"type": "string", "description": "= positions.dedupe_key；Composer 的 id_field"},
+    "source": {"type": "string"},
+    "source_url": {"type": "string", "format": "uri", "description": "公告链接；Composer 的 source_url_field，必须有值，否则 NO_CITATION 拒答"},
+    "region": {"type": ["string", "null"]},
+    "unit": {"type": "string"},
+    "name": {"type": "string"},
+    "headcount": {"type": ["integer", "null"]},
+    "degree_ok": {"type": "boolean"},
+    "fresh_ok": {"type": "boolean"},
+    "major_unlimited": {"type": "boolean"},
+    "major_cs": {"type": "boolean"},
+    "match": {"type": "boolean"},
+    "publish_date": {"type": ["string", "null"], "format": "date"},
+    "deadline": {"type": ["string", "null"], "format": "date"},
+    "days_to_deadline": {"type": ["integer", "null"]},
+    "needs_manual_review": {"type": "boolean", "description": "deadline 无法解析（is_active 返回 unknown_treated_active）时为 true"},
+    "first_seen": {"type": "string", "format": "date-time"},
+    "last_seen": {"type": "string", "format": "date-time"},
+    "data_as_of": {"type": "string", "format": "date", "description": "数据快照日 = max(last_seen)::date；Composer 的 data_as_of_field"}
+  }
+}

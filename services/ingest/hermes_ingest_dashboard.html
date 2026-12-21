@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B1 招聘数据产品 - hermes portal</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <span class="brand-icon">H</span>
+    hermes portal
+  </a>
+  <nav aria-label="主导航" class="header-nav">
+    <a href="/">首页</a>
+    <a href="/api" class="{{ 'active' if active == 'api' else '' }}">API</a>
+    <a href="/dashboard" class="{{ 'active' if active == 'dashboard' else '' }}">看板</a>
+    <a href="/store" class="{{ 'active' if active == 'store' else '' }}">商店</a>
+  </nav>
+</header>
+
+<main>
+  <div class="max-w-4xl mx-auto">
+    <header class="mb-6">
+      <h1 class="page-title">B1 招聘数据产品</h1>
+      <p class="muted">招聘情报数据仓库 · dbt + DuckDB · RBAC / 会话 / 审计</p>
+    </header>
+
+    <!-- 关键指标 -->
+    <div class="grid grid-4 mb-6">
+      <div class="card">
+        <div class="card-header">
+          <span class="muted">总记录数</span>
+          <div class="price" id="total-records">Loading…</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="muted">活跃职位</span>
+          <div class="price" id="active-positions">Loading…</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="muted">数据延迟</span>
+          <div class="price" id="data-latency">Loading…</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="muted">数据来源</span>
+          <div class="price" id="data-sources">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- dbt  build 状态 -->
+    <section class="mb-6">
+      <h2 class="card-header" style="font-size: 14px; margin: 0 0 12px;">dbt build 状态</h2>
+      <div class="card">
+        <div class="card-body">
+          <form id="dbt-build-form" class="stack" style="max-width: 400px;">
+            <button class="btn btn-primary w-full" type="submit">触发 dbt build</button>
+          </form>
+          <div id="dbt-result" class="mt-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 数据质量概览 -->
+    <section class="mt-6">
+      <h2 class="card-header" style="font-size: 14px; margin: 0 0 12px;">数据质量概览</h2>
+      <div class="grid grid-2 gap-4">
+        <div class="card">
+          <h3 style="margin:0 0 8px;">完整性检查</h3>
+          <div class="progress" style="height: 8px; background: var(--line); border-radius: 4px; margin: 8px 0;">
+            <div class="progress-bar" style="width: 0%; height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s;"></div>
+          </div>
+          <p class="muted" style="font-size: 12px;">0%</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px;">唯一性检查</h3>
+          <div class="progress" style="height: 8px; background: var(--line); border-radius: 4px; margin: 8px 0;">
+            <div class="progress-bar" style="width: 0%; height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s;"></div>
+          </div>
+          <p class="muted" style="font-size: 12px;">0%</p>
+        </div>
+      </div>
+
+      <div class="grid grid-2 gap-4 mt-4">
+        <div class="card">
+          <h3 style="margin:0 0 8px;">记录计数</h3>
+          <ul class="list-check" style="font-size: 13px;">
+            <li>总记录：<span id="count-total">—</span></li>
+            <li>有效记录：<span id="count-valid">—</span></li>
+            <li>重复记录：<span id="count-dup">—</span></li>
+            <li>缺失关键字段：<span id="count-missing">—</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 8x;">质量评分</h3>
+          <div class="price" id="quality-score">—</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 pt-6 border-t" style="color: var(--muted); font-size: 12px;">
+      <p>B1 招聘数据产品 · services/ingest + services/warehouse · dbt 运行在端口 8126</p>
+    </footer>
+  </div>
+</main>
+</body>
+</html>
